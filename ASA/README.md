@@ -39,7 +39,7 @@ equipped or placed while players keep them. See the [repository README](../READM
 - Decisions are cached per class, so after the first time a class is seen a hook costs one hash lookup.
 - Messages are limited to one per player per `MessageCooldownSeconds`.
 
-## What the first test has to show
+## What to check after installing
 
 Run these on the test server with a few items in `Maps.<that map>.Block` and one in `BlockCraft`:
 

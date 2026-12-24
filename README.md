@@ -21,8 +21,8 @@ don't work there:
 Rules come from a `Global` section plus one section per map, so one `config.json` can go to every server.
 `CraftControl.Status` shows what is in force; `CraftControl.Reload` re-reads the config.
 
-**Status:** 0.1, first test build. Not yet run on a server; see [`ASA/README.md`](ASA/README.md) for what the
-first test has to show.
+**Status:** version 1.4, first release. [`ASA/README.md`](ASA/README.md) has a short list of what to check after
+installing.
 
 | Folder | Game | Server API (submodule) | Player key |
 |---|---|---|---|
