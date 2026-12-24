@@ -1,0 +1,30 @@
+{
+  "General": {
+    "Logging": true,
+    "UnequipBlocked": true,
+    "IncludeChildClasses": true,
+    "RemoveStationRecipes": true,
+    "LogPlacements": false,
+    "LogCrafts": false,
+    "MessageCooldownSeconds": 3,
+    "Messages": {
+      "Craft": "{item} can't be crafted on this map.",
+      "Use": "{item} can't be used on this map.",
+      "Place": "{item} can't be placed on this map."
+    }
+  },
+  "Global": {
+    "Block": [],
+    "BlockCraft": [],
+    "BlockPlace": [],
+    "AddEngrams": {}
+  },
+  "Maps": {
+    "TheIsland_WP": {
+      "Block": [],
+      "BlockCraft": [],
+      "BlockPlace": [],
+    "AddEngrams": {}
+    }
+  }
+}

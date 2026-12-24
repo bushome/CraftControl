@@ -1,0 +1,69 @@
+// CraftControl config, with comments. Same values as config.json; either file works as config.json,
+// because comments (// and /* */) are allowed.
+{
+  "General": {
+    // Log every refused craft, use, equip and placement to the plugin's log.
+    "Logging": true,
+    // Once a second, take blocked items out of equipment slots and out of players' hands. The items
+    // go back into the inventory; nothing is deleted.
+    "UnequipBlocked": true,
+    // A listed class also covers every class made from it, so listing Forge_C also covers a mod's
+    // forge that is a child of the vanilla one. false = only the exact classes listed.
+    "IncludeChildClasses": true,
+    // Test aid: log every final placement check (structure, the item placed from, the item the structure
+    // consumes, and the decision). Leave false on live servers.
+    // Take recipes this map can't craft (Block and BlockCraft) out of the recipe lists stations carry
+    // themselves, e.g. the Industrial Forge's, so they don't show there. Only structure inventories are
+    // changed: player engrams and creature inventories are never touched. A recipe removed this way may only
+    // come back after a restart or in a newly built station.
+    "RemoveStationRecipes": true,
+    "LogPlacements": false,
+    // Test aid: log every craft request (item, the inventory it was sent to, and the decision). Leave false
+    // on live servers.
+    "LogCrafts": false,
+    // At most one message per player in this many seconds (0 to 60; 0 = every time).
+    "MessageCooldownSeconds": 3,
+    // What players see. {item} is the item's name, {map} the map's name.
+    "Messages": {
+      "Craft": "{item} can't be crafted on this map.",
+      "Use": "{item} can't be used on this map.",
+      "Place": "{item} can't be placed on this map."
+    }
+  },
+
+  // Rules for every map. Each map's own section below is added to these.
+  //
+  // Class names can be written any of these ways:
+  //   PrimalItemArmor_ClothShirt_C
+  //   PrimalItemArmor_ClothShirt
+  //   Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Armor/Cloth/PrimalItemArmor_ClothShirt.PrimalItemArmor_ClothShirt'
+  "Global": {
+    // Item classes that can't be crafted, used, equipped or placed. Players keep the items and can
+    // still learn the engrams; the items just don't work here.
+    "Block": [],
+    // Item classes that can't be crafted but still work (e.g. mission rewards you don't want copied).
+    "BlockCraft": [],
+    // Placed-structure classes that can't be placed: the class DestroyAll takes, e.g. StorageBox_Huge_C.
+    // A structure item listed in Block is also refused when placed; this list is for naming the
+    // structure itself.
+    "BlockPlace": [],
+    // Recipes to add to a station's own recipe list, by the station's placed class (the name DestroyAll
+    // takes). Items need their full path, e.g.
+    //   "CKF_Utility_Tilt_Hammer_C": [ "/ImprovedGeneScanner/Items/PrimalItem_ImprovedGeneScanner.PrimalItem_ImprovedGeneScanner" ]
+    // Only the station's inventory changes; players' engrams are never touched. A recipe the map blocks is
+    // never added.
+    "AddEngrams": {}
+  },
+
+  // One section per map, by map name. "TheIsland" and "TheIsland_WP" find each other, and case
+  // doesn't matter. Example:
+  //   "TheIsland_WP": { "Block": [ "PrimalItemStructure_MetalWall_C" ], "BlockPlace": [ "MetalWall_C" ] }
+  "Maps": {
+    "TheIsland_WP": {
+      "Block": [],
+      "BlockCraft": [],
+      "BlockPlace": [],
+      "AddEngrams": {}
+    }
+  }
+}
