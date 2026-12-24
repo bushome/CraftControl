@@ -133,6 +133,38 @@ namespace
 		double time = 0;
 	};
 
+	// Something remembered per class. The game can unload a class nobody uses and put another one at its
+	// address, so the weak pointer decides whether the entry still belongs to the class asked for.
+	template <typename Value>
+	class ClassCache
+	{
+	public:
+		const Value* Find(UClass* cls)
+		{
+			const auto found = entries_.find(cls);
+			return found != entries_.end() && found->second.cls.Get() == cls ? &found->second.value : nullptr;
+		}
+
+		void Store(UClass* cls, Value value) { entries_[cls] = Entry{ GetWeakReference(cls), std::move(value) }; }
+		void Clear() { entries_.clear(); }
+		size_t Size() const { return entries_.size(); }
+
+	private:
+		struct Entry
+		{
+			TWeakObjectPtr<UClass> cls;
+			Value value{};
+		};
+		std::unordered_map<UClass*, Entry> entries_;
+	};
+
+	// The class of an AddEngrams path.
+	struct LoadedClass
+	{
+		TWeakObjectPtr<UClass> cls;
+		bool failed = false; // could not be loaded; not tried again until the next reload
+	};
+
 	// Everything the plugin owns. Members are destroyed in reverse order: the timer and commands go
 	// first, then the hooks, then the data.
 	struct PluginState
@@ -144,9 +176,9 @@ namespace
 		std::string map_name;
 		bool map_known = false;
 
-		std::unordered_map<UClass*, Decision> item_cache;
-		std::unordered_map<UClass*, PlaceEntry> place_cache;
-		std::unordered_map<std::string, UClass*> loaded_classes; // AddEngrams item path -> class (nullptr: failed)
+		ClassCache<Decision> item_cache;
+		ClassCache<PlaceEntry> place_cache;
+		std::unordered_map<std::string, LoadedClass> loaded_classes; // by AddEngrams item path
 		std::unordered_map<AShooterPlayerController*, PlacingRecord> placing; // key only, never dereferenced
 		MessageThrottle throttle;
 		Counters counters;
@@ -204,11 +236,10 @@ namespace
 	{
 		if (cls == nullptr)
 			return {};
-		const auto found = state.item_cache.find(cls);
-		if (found != state.item_cache.end())
-			return found->second;
+		if (const Decision* known = state.item_cache.Find(cls))
+			return *known;
 		const Decision decision = DecideChain(state.active.rules, ClassChain(cls, state.settings.include_child_classes));
-		state.item_cache.emplace(cls, decision);
+		state.item_cache.Store(cls, decision);
 		return decision;
 	}
 
@@ -284,19 +315,26 @@ namespace
 	// Station recipes
 	// ------------------------------------------------------------------------------------------
 
-	// The class for an AddEngrams item path, loaded once (nullptr when it can't be loaded; logged once).
+	// The class for an AddEngrams item path, loaded again when the game has unloaded it since (nullptr when it
+	// can't be loaded; logged once).
 	UClass* LoadItemClass(PluginState& state, const std::string& load_path)
 	{
-		const auto found = state.loaded_classes.find(load_path);
-		if (found != state.loaded_classes.end())
-			return found->second;
+		LoadedClass& loaded = state.loaded_classes[load_path];
+		if (loaded.failed)
+			return nullptr;
+		if (UClass* known = loaded.cls.Get())
+			return known;
 		UClass* cls = UVictoryCore::BPLoadClass(FString(load_path));
 		UClass* item_class = UPrimalItem::GetPrivateStaticClass();
 		if (cls != nullptr && (item_class == nullptr || !cls->IsChildOf(item_class)))
 			cls = nullptr;
 		if (cls == nullptr)
+		{
+			loaded.failed = true;
 			Log::GetLog()->warn("AddEngrams: {} could not be loaded as an item class; skipped", load_path);
-		state.loaded_classes.emplace(load_path, cls);
+			return nullptr;
+		}
+		loaded.cls = GetWeakReference(cls);
 		return cls;
 	}
 
@@ -375,8 +413,8 @@ namespace
 	void ApplyMap(PluginState& state)
 	{
 		state.active = ResolveRules(state.settings, state.map_name);
-		state.item_cache.clear();
-		state.place_cache.clear();
+		state.item_cache.Clear();
+		state.place_cache.Clear();
 		state.loaded_classes.clear();
 		Log::GetLog()->info("Map {}: {} ({} rule(s) in force)", state.map_name.empty() ? std::string("not known yet") : state.map_name,
 			state.active.section.empty() ? std::string("Global rules only") : "Global + Maps." + state.active.section,
@@ -535,8 +573,8 @@ namespace
 			<< "\n  Refused since load: craft " << state->counters.craft << ", use " << state->counters.use << ", equip "
 			<< state->counters.equip << ", place " << state->counters.place << "; unequipped " << state->counters.unequipped
 			<< "; station recipes removed " << state->counters.recipes_removed << ", added " << state->counters.recipes_added
-			<< "\n  Unequip sweep " << (state->settings.unequip_blocked ? "on" : "off") << "; " << state->item_cache.size()
-			<< " item class(es) and " << state->place_cache.size() << " structure class(es) decided";
+			<< "\n  Unequip sweep " << (state->settings.unequip_blocked ? "on" : "off") << "; " << state->item_cache.Size()
+			<< " item class(es) and " << state->place_cache.Size() << " structure class(es) decided";
 		return out.str();
 	}
 
@@ -817,11 +855,10 @@ namespace
 			}
 		}
 
-		const auto found = state.place_cache.find(cls);
-		if (found != state.place_cache.end())
+		if (const PlaceEntry* known = state.place_cache.Find(cls))
 		{
-			item_name = found->second.item_name;
-			return found->second.blocked;
+			item_name = known->item_name;
+			return known->blocked;
 		}
 
 		AShooterCharacter* character = player != nullptr ? player->GetPlayerCharacter() : nullptr;
@@ -845,7 +882,7 @@ namespace
 					}
 				}
 			}
-			state.place_cache.emplace(cls, entry);
+			state.place_cache.Store(cls, entry);
 			item_name = entry.item_name;
 			return entry.blocked;
 		}
@@ -861,7 +898,7 @@ namespace
 			PlaceEntry entry;
 			entry.blocked = DecisionFor(state, item).use;
 			entry.item_name = ItemName(item);
-			state.place_cache.emplace(cls, entry);
+			state.place_cache.Store(cls, entry);
 			item_name = entry.item_name;
 			return entry.blocked;
 		}
