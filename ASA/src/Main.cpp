@@ -43,6 +43,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "CraftLogic.h"
@@ -179,6 +180,7 @@ namespace
 		ClassCache<Decision> item_cache;
 		ClassCache<PlaceEntry> place_cache;
 		std::unordered_map<std::string, LoadedClass> loaded_classes; // by AddEngrams item path
+		std::unordered_set<std::string> unequip_failed;       // classes the sweep couldn't take off, logged once
 		std::unordered_map<AShooterPlayerController*, PlacingRecord> placing; // key only, never dereferenced
 		MessageThrottle throttle;
 		Counters counters;
@@ -416,6 +418,7 @@ namespace
 		state.item_cache.Clear();
 		state.place_cache.Clear();
 		state.loaded_classes.clear();
+		state.unequip_failed.clear();
 		Log::GetLog()->info("Map {}: {} ({} rule(s) in force)", state.map_name.empty() ? std::string("not known yet") : state.map_name,
 			state.active.section.empty() ? std::string("Global rules only") : "Global + Maps." + state.active.section,
 			state.active.rules.Count());
@@ -494,13 +497,21 @@ namespace
 		}
 		for (FItemNetID& id : blocked)
 		{
-			// Equipping an item that is already equipped takes it off, as a click on the slot does.
 			UPrimalItem* item = inventory->FindItem(&id, true, false, nullptr);
 			if (item == nullptr || !item->bEquippedItem()())
 				continue;
-			inventory->ServerEquipItem(id, player);
-			++state.counters.unequipped;
-			RefusedItem(state, Action::Equip, player, item);
+			const std::string item_name = ItemName(item);
+			const std::string class_name = ClassName(item->ClassPrivateField());
+			// The game's own way to take something off: removing a worn item with bDoDrop puts it back into the same
+			// inventory. ServerEquipItem only looks at items that aren't worn, so it can't do this. `item` is not used
+			// after the call: the item in the inventory is a new object.
+			if (inventory->RemoveItem(&id, true, false, false, false))
+			{
+				++state.counters.unequipped;
+				Refused(state, Action::Equip, player, item_name, class_name);
+			}
+			else if (state.unequip_failed.insert(class_name).second)
+				Log::GetLog()->warn("{} is blocked, but the game didn't allow taking it off", class_name);
 		}
 	}
 
