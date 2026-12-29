@@ -4,8 +4,6 @@
     "UnequipBlocked": true,
     "IncludeChildClasses": true,
     "RemoveStationRecipes": true,
-    "LogPlacements": false,
-    "LogCrafts": false,
     "MessageCooldownSeconds": 3,
     "Messages": {
       "Craft": "{item} can't be crafted on this map.",

@@ -117,8 +117,6 @@ Comments are allowed. `configs\config.commented.json` has the same values with e
 | `General.UnequipBlocked` | true | Once a second, move `Block` items out of online players' equipment slots and hands into their inventory. |
 | `General.IncludeChildClasses` | true | A listed class also covers its child classes (mod variants of vanilla items and structures). false = exact classes only. |
 | `General.RemoveStationRecipes` | true | Take recipes the map can't craft out of the recipe lists stations carry themselves. Structure inventories only; player engrams are never touched. |
-| `General.LogPlacements` | false | Test aid: log every final placement check (structure, item placed from, consumed item, decision). Leave off on live servers. |
-| `General.LogCrafts` | false | Test aid: log every craft request (item, inventory it was sent to, decision). Leave off on live servers. |
 | `General.MessageCooldownSeconds` | 3 | 0 to 60. At most one message per player in this many seconds; 0 = every time. |
 | `General.Messages.Craft` / `Use` / `Place` | see config | What players see. `{item}` is the item's name, `{map}` the map's name. Empty = no message. |
 | `Global.Block` | [] | Item classes that can't be crafted, used, equipped or placed, on every map. |
@@ -151,10 +149,8 @@ Admin console commands (`cheat CraftControl.Status`); both also work over RCON.
   functions. All hooks are required; the plugin loads with all of them or none. Update AseApi and rebuild.
 - **A rule does nothing:** check `CraftControl.Status` for the map name and section, and the log for
   `Config:` warnings. The class name must be the item's class (`..._C`), not its display name.
-- **Placement isn't refused for a blocked structure item:** set `General.LogPlacements` to true, reload, place it
-  again and read the `Placement:` line in the log: it names the structure, the item placed from and the item
-  the structure consumes. If the item placed from shows `(no recent report)` and the consumed item isn't
-  blocked, list the structure class in `BlockPlace` to block it by name instead.
+- **Placement isn't refused for a blocked structure item:** list the structure's class (`..._C`) in `BlockPlace` to
+  block it by name instead.
 
 ## Tests
 

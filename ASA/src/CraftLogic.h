@@ -185,8 +185,6 @@ namespace CraftControl
 		bool unequip_blocked = true;
 		bool include_child_classes = true; // a listed class also covers every class made from it (mods' variants)
 		bool remove_station_recipes = true; // take crafting-blocked recipes out of stations' own recipe lists
-		bool log_placements = false;       // test aid: log every final placement check with what decided it
-		bool log_crafts = false;           // test aid: log every craft request with what decided it
 		int message_cooldown_seconds = 3;
 		Messages messages;
 		RuleSet global;
@@ -346,8 +344,7 @@ namespace CraftControl
 				for (auto it = general->begin(); it != general->end(); ++it)
 				{
 					if (it.key() != "Logging" && it.key() != "UnequipBlocked" && it.key() != "IncludeChildClasses" &&
-						it.key() != "RemoveStationRecipes" &&
-						it.key() != "LogPlacements" && it.key() != "LogCrafts" && it.key() != "MessageCooldownSeconds" &&
+						it.key() != "RemoveStationRecipes" && it.key() != "MessageCooldownSeconds" &&
 						it.key() != "Messages")
 						warnings.push_back("General." + it.key() + " is not a known setting; ignored");
 				}
@@ -355,8 +352,6 @@ namespace CraftControl
 				Detail::ReadBool(*general, "UnequipBlocked", "General", settings.unequip_blocked, warnings);
 				Detail::ReadBool(*general, "IncludeChildClasses", "General", settings.include_child_classes, warnings);
 				Detail::ReadBool(*general, "RemoveStationRecipes", "General", settings.remove_station_recipes, warnings);
-				Detail::ReadBool(*general, "LogPlacements", "General", settings.log_placements, warnings);
-				Detail::ReadBool(*general, "LogCrafts", "General", settings.log_crafts, warnings);
 				if (const auto cooldown = general->find("MessageCooldownSeconds"); cooldown != general->end())
 				{
 					if (!cooldown->is_number_integer() || cooldown->get<long long>() < 0 || cooldown->get<long long>() > kMaxMessageCooldownSeconds)

@@ -75,8 +75,6 @@ static void TestParsing()
 	CHECK(defaults.unequip_blocked);
 	CHECK(defaults.include_child_classes);
 	CHECK(defaults.remove_station_recipes);
-	CHECK(!defaults.log_placements);
-	CHECK(!defaults.log_crafts);
 	CHECK(defaults.message_cooldown_seconds == 3);
 	CHECK(defaults.messages.craft == "{item} can't be crafted on this map.");
 	CHECK(defaults.messages.use == "{item} can't be used on this map.");
@@ -87,7 +85,7 @@ static void TestParsing()
 	const Settings good = Parse(R"({
 		// comments are allowed
 		"General": {
-			"Logging": false, "UnequipBlocked": false, "IncludeChildClasses": false, "RemoveStationRecipes": false, "LogPlacements": true, "LogCrafts": true, "MessageCooldownSeconds": 10,
+			"Logging": false, "UnequipBlocked": false, "IncludeChildClasses": false, "RemoveStationRecipes": false, "MessageCooldownSeconds": 10,
 			"Messages": { "Craft": "No {item}", "Use": "Not here: {item} on {map}", "Place": "P" }
 		},
 		"Global": { "Block": [ "PrimalItem_A_C" ], "BlockCraft": [ "PrimalItem_B" ], "BlockPlace": [ "StorageBox_Huge_C" ] },
@@ -100,8 +98,6 @@ static void TestParsing()
 	CHECK(!good.unequip_blocked);
 	CHECK(!good.include_child_classes);
 	CHECK(!good.remove_station_recipes);
-	CHECK(good.log_placements);
-	CHECK(good.log_crafts);
 	CHECK(good.message_cooldown_seconds == 10);
 	CHECK(good.messages.craft == "No {item}");
 	CHECK(good.messages.use == "Not here: {item} on {map}");
@@ -275,8 +271,6 @@ static void TestConfigFile(const std::string& path, bool shipped_expectations)
 	CHECK(settings.unequip_blocked);
 	CHECK(settings.include_child_classes);
 	CHECK(settings.remove_station_recipes);
-	CHECK(!settings.log_placements);
-	CHECK(!settings.log_crafts);
 	CHECK(settings.message_cooldown_seconds == 3);
 	CHECK(settings.messages.craft == Messages{}.craft);
 	CHECK(settings.messages.use == Messages{}.use);

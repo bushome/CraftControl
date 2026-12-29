@@ -10,17 +10,11 @@
     // A listed class also covers every class made from it, so listing Forge_C also covers a mod's
     // forge that is a child of the vanilla one. false = only the exact classes listed.
     "IncludeChildClasses": true,
-    // Test aid: log every final placement check (structure, the item placed from, the item the structure
-    // consumes, and the decision). Leave false on live servers.
     // Take recipes this map can't craft (Block and BlockCraft) out of the recipe lists stations carry
     // themselves, e.g. the Industrial Forge's, so they don't show there. Only structure inventories are
     // changed: player engrams and creature inventories are never touched. A recipe removed this way may only
     // come back after a restart or in a newly built station.
     "RemoveStationRecipes": true,
-    "LogPlacements": false,
-    // Test aid: log every craft request (item, the inventory it was sent to, and the decision). Leave false
-    // on live servers.
-    "LogCrafts": false,
     // At most one message per player in this many seconds (0 to 60; 0 = every time).
     "MessageCooldownSeconds": 3,
     // What players see. {item} is the item's name, {map} the map's name.

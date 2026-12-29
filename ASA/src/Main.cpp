@@ -706,13 +706,6 @@ namespace
 						item = FindItem(character->MyInventoryComponentField(), item_id);
 				}
 				const bool blocked = item != nullptr && DecisionFor(*state, item).craft;
-				if (state->settings.log_crafts)
-				{
-					AActor* owner = inventory != nullptr ? inventory->OwnerPrivateField() : nullptr;
-					Log::GetLog()->info("Craft request: {} | in {} | {}",
-						item != nullptr ? ClassName(item->ClassPrivateField()) : std::string("(item not found)"),
-						owner != nullptr ? ClassName(owner->ClassPrivateField()) : std::string("?"), blocked ? "REFUSED" : "allowed");
-				}
 				if (!blocked)
 					return false;
 				RefusedItem(*state, Action::Craft, player, item);
@@ -984,20 +977,6 @@ namespace
 				return true;
 			}, [] { return false; });
 
-		if (final_placement)
-		{
-			PluginGuards::Guarded("LogPlacements", [&]
-				{
-					PluginState* state = g_state.get();
-					if (state == nullptr || !state->settings.log_placements)
-						return;
-					auto* player = static_cast<AShooterPlayerController*>(controller);
-					UPrimalItem* used = PlacingItem(*state, player);
-					Log::GetLog()->info("Placement: {} | placed from {} | consumes {} | {}", ClassName(structure->ClassPrivateField()),
-						used != nullptr ? ClassName(used->ClassPrivateField()) : std::string("(no recent report)"),
-						ClassName(structure->GetConsumesPrimalItem().uClass), refuse ? "REFUSED" : "allowed");
-				}, [] {});
-		}
 		return refuse ? kRefuseResult : result;
 	}
 } // namespace
