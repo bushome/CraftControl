@@ -24,6 +24,11 @@ Rules come from a `Global` section plus one section per map, so one `config.json
 **Status:** version 1.4, first release. [`ASA/README.md`](ASA/README.md) has a short list of what to check after
 installing.
 
+**Last maintenance release before the server API's fmt/spdlog update.** Version 1.4 works on every API version and
+fork that uses the old spdlog 0.16 / fmt 4.1, and stays available under Releases. The updated API is planned to keep
+loading plugins built for the old one. Once the next version of this plugin is out, 1.4 is marked as deprecated and
+gets no more patches.
+
 | Folder | Game | Server API (submodule) | Player key |
 |---|---|---|---|
 | [`ASA`](ASA/README.md) | ARK: Survival Ascended | [AsaApi](https://github.com/bushome/AsaApi) at `ASA/extern/AsaApi` | EOS ID |
